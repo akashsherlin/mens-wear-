@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Photo Purchase Card</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .card-container {
+            perspective: 1000px;
+            width: 320px;
+            height: 480px;
+        }
+
+        .photo-card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            transition: transform 0.6s, box-shadow 0.3s;
+            transform-style: preserve-3d;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card-image {
+            width: 100%;
+            height: 65%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-card:hover .card-image img {
+            transform: scale(1.05);
+        }
+
+        .image-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.4));
+            display: flex;
+            align-items: flex-end;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .photo-card:hover .image-overlay {
+            opacity: 1;
+        }
+
+        .preview-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            cursor: pointer;
+            color: #333;
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+        }
+
+        .photo-card:hover .preview-btn {
+            transform: translateY(0);
+        }
+
+        .preview-btn:hover {
+            background: #fff;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .card-content {
+            padding: 20px;
+            height: 35%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .card-description {
+            color: #666;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-bottom: 15px;
+        }
+
+        .card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .price {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .price .currency {
+            font-size: 1rem;
+            vertical-align: top;
+            margin-right: 2px;
+        }
+
+        .buy-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .buy-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .buy-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .license-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #666;
+            font-size: 0.8rem;
+            margin-top: 10px;
+        }
+
+        .license-info i {
+            color: #667eea;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            transform: translateX(400px);
+            transition: transform 0.4s ease;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        @media (max-width: 480px) {
+            .card-container {
+                width: 100%;
+                max-width: 320px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="card-container">
+        <div class="photo-card">
+            <div class="card-image">
+                <img src="/static/image/d4.jpg" alt="Mountain Landscape">
+                <div class="image-overlay">
+                    <button class="preview-btn"><i class="fas fa-search-plus"></i> Preview</button>
+                </div>
+            </div>
+            <div class="card-content">
+                <div>
+                    <h3 class="card-title">Mountain Sunrise</h3>
+                    <p class="card-description">Breathtaking view of mountain peaks at sunrise with misty valleys below</p>
+                    <div class="license-info">
+                        <i class="fas fa-certificate"></i>
+                        <span>Standard License</span>
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <div class="price">
+                        <span class="currency">$</span>24.99
+                    </div>
+                    <button class="buy-btn" onclick="purchasePhoto()">
+                        <i class="fas fa-shopping-cart"></i>
+                        Buy Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span>Added to cart successfully!</span>
+    </div>
+
+    <script>
+        function purchasePhoto() {
+            // Show notification
+            const notification = document.getElementById('notification');
+            notification.classList.add('show');
+            
+            // Hide notification after 3 seconds
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+            
+            // In a real application, this would add the item to a cart
+            console.log("Photo added to cart");
+        }
+        
+        // Preview button functionality
+        document.querySelector('.preview-btn').addEventListener('click', function() {
+            alert('Preview feature would open a lightbox with larger image view');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Image Gallery</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            padding: 20px;
+            color: #fff;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        h1 {
+            text-align: center;
+            margin-bottom: 40px;
+            font-size: 2.5rem;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 30px rgba(78, 205, 196, 0.5);
+        }
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            perspective: 1000px;
+        }
+        .product-card {
+            position: relative;
+            height: 350px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+            background: #222;
+        }
+        .product-card:hover {
+            transform: translateY(-15px) rotateX(5deg) rotateY(5deg);
+            box-shadow: 
+                0 25px 50px rgba(0, 0, 0, 0.5),
+                0 0 100px rgba(78, 205, 196, 0.4),
+                0 0 200px rgba(69, 183, 209, 0.2);
+        }
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.8s;
+            filter: brightness(0.8) contrast(1.1);
+        }
+        .product-card:hover .card-img {
+            transform: scale(1.1) rotate(2deg);
+            filter: brightness(1) contrast(1.2);
+        }
+        .card-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            transform: translateY(70%);
+            transition: transform 0.5s;
+            z-index: 2;
+        }
+        .product-card:hover .card-content {
+            transform: translateY(0);
+        }
+        .card-title {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: #fff;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+        .card-description {
+            font-size: 0.9rem;
+            color: #ddd;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s 0.2s;
+        }
+        .product-card:hover .card-description {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .product-info {
+            margin-top: 10px;
+        }
+        .product-price {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+        .price { color: #4ecdc4; font-weight: bold; }
+        .old-price { color: #ff6b6b; text-decoration: line-through; margin-left: 10px; }
+        button {
+            background-color: #e94560;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            font-weight: bold;
+        }
+        button:hover {
+            background-color: #c13651;
+        }
+        .cart-icon {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            background: #222;
+            padding: 10px 20px;
+            border-radius: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .cart-icon i { font-size: 1.5rem; margin-right: 8px; }
+        .item-count {
+            background: #e94560;
+            color: #fff;
+            border-radius: 50%;
+            padding: 2px 8px;
+            font-size: 1rem;
+            margin-right: 10px;
+        }
+        .cart-dropdown {
+            display: none;
+            position: absolute;
+            top: 45px;
+            right: 0;
+            background: #222;
+            color: #fff;
+            min-width: 280px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            padding: 15px;
+        }
+        .cart-icon:hover .cart-dropdown {
+            display: block;
+        }
+        .cart-dropdown ul {
+            list-style: none;
+            padding: 0;
+            margin: 0 0 10px 0;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        .cart-dropdown li {
+            margin-bottom: 8px;
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px;
+            border-radius: 5px;
+            background: rgba(255,255,255,0.05);
+        }
+        .cart-dropdown li:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        .cart-dropdown p {
+            font-weight: bold;
+            margin: 10px 0 0 0;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .notification {
+            font-size: 1rem;
+        }
+        .cart-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+        .cart-actions button {
+            flex: 1;
+            margin: 0 5px;
+        }
+        .remove-item {
+            background: none;
+            border: none;
+            color: #e94560;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .remove-item:hover {
+            color: #ff6b6b;
+        }
+        .empty-cart {
+            text-align: center;
+            padding: 20px 0;
+            color: #aaa;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); opacity: 0; }
+            to   { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes slideOutRight {
+            from { transform: translateX(0); opacity: 1; }
+            to   { transform: translateX(100%); opacity: 0; }
+        }
+        @media (max-width: 768px) {
+            .gallery {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 15px;
+            }
+            h1 { font-size: 2rem; }
+            .product-card { height: 300px; }
+            .cart-icon { top: 10px; right: 10px; padding: 8px 12px; }
+        }
+        
+        /* Size Selector Styles */
+        .size-selector {
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .size-select-btn {
+            width: 100%;
+            background-color: #333;
+            color: #fff;
+            padding: 10px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .size-select-btn i {
+            transition: transform 0.3s;
+        }
+        .size-select-btn.active i {
+            transform: rotate(180deg);
+        }
+        .size-options {
+            display: none;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .size-options.show {
+            display: grid;
+        }
+        .size-option {
+            padding: 8px;
+            background-color: #444;
+            border: 1px solid #555;
+            border-radius: 5px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .size-option:hover {
+            background-color: #555;
+            border-color: #4ecdc4;
+        }
+        .size-option.selected {
+            background-color: #4ecdc4;
+            border-color: #4ecdc4;
+            color: #000;
+        }
+        .size-chart-link {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-size: 0.9rem;
+            color: #4ecdc4;
+            cursor: pointer;
+        }
+        .size-chart-link i {
+            margin-left: 5px;
+        }
+        .size-chart-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .size-chart-content {
+            background-color: #222;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+        }
+        .close-modal {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: none;
+            border: none;
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        .size-chart-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        .size-chart-table th, .size-chart-table td {
+            border: 1px solid #444;
+            padding: 10px;
+            text-align: center;
+        }
+        .size-chart-table th {
+            background-color: #333;
+        }
+    </style>
+</head>
+<body>
+<div class="cart-icon">
+  <i class="fas fa-shopping-bag"></i>
+  <span class="item-count">0</span>
+  <div class="cart-dropdown">
+    <ul id="cart-items"></ul>
+    <p>Total: ₹<span id="cart-total">0.00</span></p>
+    <div class="cart-actions">
+        <button id="clear-cart">Clear Cart</button>
+        <button id="checkout">Checkout</button>
+    </div>
+  </div>
+</div>
+    <div class="container">
+        <h1>Advanced Image Gallery</h1>
+        <div class="gallery">
+            <div class="product-card">
+                <img src="/static/su1.jpg" class="card-img">
+                <div class="card-content">
+                    <h3 class="card-title">kurti pant set</h3>
+                    <p class="card-description">Elegant floral printed kurta set for women</p>
+                    <div class="product-info">
+                        <div class="product-price">
+                            <span class="price">₹800</span>
+                            <span class="old-price">₹1000</span>
+                        </div>
+                        <div class="size-selector">
+                            <button class="size-select-btn">Select Size <i class="fas fa-chevron-down"></i></button>
+                            <div class="size-options">
+                                <button class="size-option" data-size="S">S</button>
+                                <button class="size-option" data-size="M">M</button>
+                                <button class="size-option" data-size="L">L</button>
+                                <button class="size-option" data-size="XL">XL</button>
+                                <button class="size-option" data-size="XXL">XXL</button>
+                            </div>
+                            <div class="size-chart-link">Size Chart <i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/static/su2.jpg" class="card-img">
+                <div class="card-content">
+                    <h3 class="card-title">pink long kurti</h3>
+                    <p class="card-description">mamtatextile women fit and flar pink white midi/calf length</p>
+                    <div class="product-info">
+                        <div class="product-price">
+                            <span class="price">₹436</span>
+                            <span class="old-price">₹900</span>
+                        </div>
+                        <div class="size-selector">
+                            <button class="size-select-btn">Select Size <i class="fas fa-chevron-down"></i></button>
+                            <div class="size-options">
+                                <button class="size-option" data-size="S">S</button>
+                                <button class="size-option" data-size="M">M</button>
+                                <button class="size-option" data-size="L">L</button>
+                                <button class="size-option" data-size="XL">XL</button>
+                                <button class="size-option" data-size="XXL">XXL</button>
+                            </div>
+                            <div class="size-chart-link">Size Chart <i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/static/su3.jpg" class="card-img">
+                <div class="card-content">
+                    <h3 class="card-title">stylish purple kurti</h3>
+                    <p class="card-description"> lavender floral oranza kurti for women</p>
+                    <div class="product-info">
+                        <div class="product-price">
+                            <span class="price">₹260</span>
+                            <span class="old-price">₹499</span>
+                        </div>
+                        <div class="size-selector">
+                            <button class="size-select-btn">Select Size <i class="fas fa-chevron-down"></i></button>
+                            <div class="size-options">
+                                <button class="size-option" data-size="S">S</button>
+                                <button class="size-option" data-size="M">M</button>
+                                <button class="size-option" data-size="L">L</button>
+                                <button class="size-option" data-size="XL">XL</button>
+                                <button class="size-option" data-size="XXL">XXL</button>
+                            </div>
+                            <div class="size-chart-link">Size Chart <i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/static/su4.jpg" class="card-img">
+                <div class="card-content">
+                    <h3 class="card-title">printed anarkali kurti</h3>
+                    <p class="card-description">the dress is a blue,flora-printed dress with a gathered waist and short,puffy sleeves</p>
+                    <div class="product-info">
+                        <div class="product-price">
+                            <span class="price">₹489</span>
+                            <span class="old-price">₹699</span>
+                        </div>
+                        <div class="size-selector">
+                            <button class="size-select-btn">Select Size <i class="fas fa-chevron-down"></i></button>
+                            <div class="size-options">
+                                <button class="size-option" data-size="S">S</button>
+                                <button class="size-option" data-size="M">M</button>
+                                <button class="size-option" data-size="L">L</button>
+                                <button class="size-option" data-size="XL">XL</button>
+                                <button class="size-option" data-size="XXL">XXL</button>
+                            </div>
+                            <div class="size-chart-link">Size Chart <i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/static/su5.jpg" class="card-img">
+                <div class="card-content">
+                    <h3 class="card-title">classy fabulous women kurti</h3>
+                    <p class="card-description"> 3BUDDY FASHION classy fabulos women kurti</p>  
+                    <div class="product-info">
+                        <div class="product-price">
+                            <span class="price">₹282</span>
+                            <span class="old-price">₹399</span>
+                        </div>
+                        <div class="size-selector">
+                            <button class="size-select-btn">Select Size <i class="fas fa-chevron-down"></i></button>
+                            <div class="size-options">
+                                <button class="size-option" data-size="S">S</button>
+                                <button class="size-option" data-size="M">M</button>
+                                <button class="size-option" data-size="L">L</button>
+                                <button class="size-option" data-size="XL">XL</button>
+                                <button class="size-option" data-size="XXL">XXL</button>
+                            </div>
+                            <div class="size-chart-link">Size Chart <i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            <div class="product-card">
+                <img src="/static/su6.jpg" class="card-img">
+                <div class="card-content">
+                    <h3 class="card-title">floral printed midi dress</h3>
+                    <p class="card-description"> one off the best collactio </p>
+                    <div class="product-info">
+                        <div class="product-price">
+                            <span class="price">₹336</span>
+                            <span class="old-price">₹499</span>
+                        </div>
+                        <div class="size-selector">
+                            <button class="size-select-btn">Select Size <i class="fas fa-chevron-down"></i></button>
+                            <div class="size-options">
+                                <button class="size-option" data-size="S">S</button>
+                                <button class="size-option" data-size="M">M</button>
+                                <button class="size-option" data-size="L">L</button>
+                                <button class="size-option" data-size="XL">XL</button>
+                                <button class="size-option" data-size="XXL">XXL</button>
+                            </div>
+                            <div class="size-chart-link">Size Chart <i class="fas fa-chevron-down"></i></div>
+                        </div>
+                        <button class="add-to-cart">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Size Chart Modal -->
+    <div class="size-chart-modal">
+        <div class="size-chart-content">
+            <button class="close-modal"><i class="fas fa-times"></i></button>
+            <h2>Size Chart</h2>
+            <table class="size-chart-table">
+                <thead>
+                    <tr>
+                        <th>Size</th>
+                        <th>Bust (inches)</th>
+                        <th>Waist (inches)</th>
+                        <th>Hips (inches)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>S</td>
+                        <td>32-34</td>
+                        <td>26-28</td>
+                        <td>36-38</td>
+                    </tr>
+                    <tr>
+                        <td>M</td>
+                        <td>34-36</td>
+                        <td>28-30</td>
+                        <td>38-40</td>
+                    </tr>
+                    <tr>
+                        <td>L</td>
+                        <td>36-38</td>
+                        <td>30-32</td>
+                        <td>40-42</td>
+                    </tr>
+                    <tr>
+                        <td>XL</td>
+                        <td>38-40</td>
+                        <td>32-34</td>
+                        <td>42-44</td>
+                    </tr>
+                    <tr>
+                        <td>XXL</td>
+                        <td>40-42</td>
+                        <td>34-36</td>
+                        <td>44-46</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // Particle effect on card hover
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                const size = Math.random() * 3 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                const rect = card.getBoundingClientRect();
+                particle.style.left = `${e.clientX - rect.left}px`;
+                particle.style.top = `${e.clientY - rect.top}px`;
+                card.appendChild(particle);
+                setTimeout(() => {
+                    particle.style.opacity = '1';
+                    particle.style.transform = `translate(${Math.random() * 40 - 20}px, ${Math.random() * 40 - 20}px)`;
+                    particle.style.transition = 'all 0.8s ease-out';
+                }, 10);
+                setTimeout(() => {
+                    particle.style.opacity = '0';
+                    setTimeout(() => particle.remove(), 800);
+                }, 100);
+            });
+        });
+
+        // Add 3D tilt effect
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(10px)`;
+            });
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+            });
+        });
+    </script>
+
+<script>
+// Cart functionality
+function getCart() {
+    return JSON.parse(localStorage.getItem('cart')) || [];
+}
+
+function setCart(cart) {
+    localStorage.setItem('cart', JSON.stringify(cart));
+}
+
+function updateCart() {
+    const cart = getCart();
+    const cartItems = document.getElementById("cart-items");
+    const cartTotal = document.getElementById("cart-total");
+    const itemCount = document.querySelector(".item-count");
+    
+    if (!cartItems || !cartTotal || !itemCount) return;
+    
+    cartItems.innerHTML = "";
+    let total = 0;
+    
+    if (cart.length === 0) {
+        cartItems.innerHTML = '<li class="empty-cart">Your cart is empty</li>';
+    } else {
+        cart.forEach((item, index) => {
+            const li = document.createElement("li");
+            li.innerHTML = `
+                <span>${item.name} (Size: ${item.size}) - ₹${item.price.toFixed(2)}</span>
+                <button class="remove-item" data-index="${index}">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            cartItems.appendChild(li);
+            total += item.price;
+        });
+    }
+    
+    cartTotal.textContent = total.toFixed(2);
+    itemCount.textContent = cart.length;
+    
+    // Add event listeners to remove buttons
+    document.querySelectorAll('.remove-item').forEach(button => {
+        button.addEventListener('click', function() {
+            const index = parseInt(this.getAttribute('data-index'));
+            removeFromCart(index);
+        });
+    });
+}
+
+function removeFromCart(index) {
+    let cart = getCart();
+    const removedItem = cart[index];
+    cart.splice(index, 1);
+    setCart(cart);
+    updateCart();
+    showNotification(`${removedItem.name} removed from cart`, 'info');
+}
+
+function clearCart() {
+    setCart([]);
+    updateCart();
+    showNotification('Cart cleared', 'info');
+}
+
+function checkout() {
+    const cart = getCart();
+    if (cart.length === 0) {
+        showNotification('Your cart is empty', 'warning');
+        return;
+    }
+    
+    // In a real application, this would process the payment
+    showNotification('Checkout successful! Thank you for your purchase.', 'success');
+    clearCart();
+}
+
+function showNotification(message, type = "success") {
+    const notification = document.createElement('div');
+    notification.className = 'notification';
+    let bg, color, icon;
+    
+    switch(type) {
+        case 'success':
+            bg = "linear-gradient(45deg, #4CAF50, #45a049)";
+            icon = "fa-check-circle";
+            break;
+        case 'info':
+            bg = "linear-gradient(45deg, #2196F3, #0b7dda)";
+            icon = "fa-info-circle";
+            break;
+        case 'warning':
+            bg = "linear-gradient(45deg, #ff9800, #e68a00)";
+            icon = "fa-exclamation-circle";
+            break;
+        case 'error':
+            bg = "linear-gradient(45deg, #f44336, #d32f2f)";
+            icon = "fa-times-circle";
+            break;
+        default:
+            bg = "linear-gradient(45deg, #e94560, #c13651)";
+            icon = "fa-check-circle";
+    }
+    
+    color = "white";
+    notification.innerHTML = `<i class="fas ${icon}"></i> ${message}`;
+    notification.style.cssText = `
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: ${bg};
+        color: ${color};
+        padding: 15px 25px;
+        border-radius: 5px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        z-index: 3000;
+        animation: slideInRight 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    `;
+    document.body.appendChild(notification);
+    setTimeout(() => {
+        notification.style.animation = 'slideOutRight 0.3s ease';
+        setTimeout(() => notification.remove(), 300);
+    }, 3000);
+}
+
+// Initialize cart
+document.addEventListener('DOMContentLoaded', function() {
+    updateCart();
+    
+    // Size selector functionality
+    document.querySelectorAll('.size-select-btn').forEach(button => {
+        button.addEventListener('click', function() {
+            const options = this.nextElementSibling;
+            options.classList.toggle('show');
+            this.classList.toggle('active');
+        });
+    });
+    
+    // Size option selection
+    document.querySelectorAll('.size-option').forEach(option => {
+        option.addEventListener('click', function() {
+            const sizeOptions = this.parentElement;
+            const selectBtn = sizeOptions.previousElementSibling;
+            
+            // Remove selected class from all options
+            sizeOptions.querySelectorAll('.size-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked option
+            this.classList.add('selected');
+            
+            // Update the select button text
+            selectBtn.innerHTML = `Size: ${this.getAttribute('data-size')} <i class="fas fa-chevron-down"></i>`;
+            
+            // Hide the options
+            sizeOptions.classList.remove('show');
+            selectBtn.classList.remove('active');
+        });
+    });
+    
+    // Size chart modal
+    const sizeChartModal = document.querySelector('.size-chart-modal');
+    const closeModal = document.querySelector('.close-modal');
+    
+    document.querySelectorAll('.size-chart-link').forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            sizeChartModal.style.display = 'flex';
+        });
+    });
+    
+    closeModal.addEventListener('click', function() {
+        sizeChartModal.style.display = 'none';
+    });
+    
+    // Close modal when clicking outside
+    sizeChartModal.addEventListener('click', function(e) {
+        if (e.target === sizeChartModal) {
+            sizeChartModal.style.display = 'none';
+        }
+    });
+    
+    // Add to cart buttons
+    document.querySelectorAll('.add-to-cart').forEach(button => {
+        button.addEventListener('click', function() {
+            const card = this.closest(".product-card");
+            if (!card) return;
+            
+            const nameEl = card.querySelector(".card-title");
+            const priceEl = card.querySelector(".price");
+            const sizeSelector = card.querySelector(".size-select-btn");
+            const productName = nameEl ? nameEl.textContent.trim() : "Product";
+            const productPriceText = priceEl ? priceEl.textContent.trim() : "₹0";
+            
+            // Parse the price text to extract the numeric value
+            const productPrice = parseFloat(productPriceText.replace(/[^\d.]/g, ''));
+            
+            // Check if size is selected
+            const selectedSize = sizeSelector.textContent.trim();
+            if (selectedSize === "Select Size" || !selectedSize.includes("Size:")) {
+                showNotification('Please select a size before adding to cart', 'warning');
+                return;
+            }
+            
+            // Extract size from button text
+            const size = selectedSize.split(":")[1].trim();
+            
+            let cart = getCart();
+            cart.push({ 
+                name: productName, 
+                price: productPrice,
+                size: size
+            });
+            setCart(cart);
+            updateCart();
+            showNotification(`${productName} (Size: ${size}) added to cart!`, "success");
+        });
+    });
+    
+    // Clear cart button
+    document.getElementById('clear-cart').addEventListener('click', clearCart);
+    
+    // Checkout button
+    document.getElementById('checkout').addEventListener('click', checkout);
+});
+</script>
+</body>
+</html>

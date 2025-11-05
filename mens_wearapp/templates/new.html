@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AKASHSHERLIN</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            overflow-x: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        .scroll-smooth {
+            scroll-behavior: smooth;
+        }
+        
+        .product-card {
+            transition: all 0.3s ease;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .category-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .category-card:hover {
+            transform: scale(1.05);
+        }
+        
+        .cart-item-enter {
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 scroll-smooth">
+    <!-- Header Navigation -->
+    <header class="fixed top-0 w-full bg-white shadow-md z-50">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-8">
+                    <h1 class="text-2xl font-bold text-gray-800">men's wear</h1>
+                    <div class="hidden md:flex space-x-6">
+                        <a href="#home" class="nav-link text-gray-600 hover:text-black transition">Home</a>
+                        <a href="#categories" class="nav-link text-gray-600 hover:text-black transition">Categories</a>
+                        <a href="#new-arrivals" class="nav-link text-gray-600 hover:text-black transition">New Arrivals</a>
+                        <a href="#bestsellers" class="nav-link text-gray-600 hover:text-black transition">Best Sellers</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 hover:bg-gray-100 rounded-full transition">
+                        <i class="fas fa-search text-gray-600"></i>
+                    </button>
+                    <button class="relative p-2 hover:bg-gray-100 rounded-full transition">
+                        <i class="fas fa-user text-gray-600"></i>
+                    </button>
+                    <button id="cartBtn" class="relative p-2 hover:bg-gray-100 rounded-full transition">
+                        <i class="fas fa-shopping-bag text-gray-600"></i>
+                        <span id="cartCount" class="absolute -top-1 -right-1 bg-black text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="h-screen flex items-center justify-center bg-gradient-to-br from-gray-900 to-black text-white">
+        <div class="text-center fade-in">
+            <h2 class="text-6xl font-bold mb-4" style="color: green;">AKASHSHERLIN</h2>
+            <p class="text-xl mb-8 text-gray-300">Discover premium men's fashion for every occasion</p>
+            <button class="bg-white text-black px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition transform hover:scale-105">
+                SHOP NOW
+            </button>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-20 px-4">
+        <div class="container mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12">SHOP BY CATEGORY</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="category-card bg-white rounded-lg overflow-hidden shadow-lg" data-category="shirts">
+                    <img src="/static/shirt1.jpg" alt="Shirts" class="w-full h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h3 class="font-semibold text-lg">Shirts</h3>
+                        <p class="text-gray-500 text-sm">Casual & Formal</p>
+                    </div>
+                </div>
+                <div class="category-card bg-white rounded-lg overflow-hidden shadow-lg" data-category="pants">
+                    <img src="/static/pant1.jpg" alt="Pants" class="w-full h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h3 class="font-semibold text-lg">Pants</h3>
+                        <p class="text-gray-500 text-sm">Jeans & Trousers</p>
+                    </div>
+                </div>
+                <div class="category-card bg-white rounded-lg overflow-hidden shadow-lg" data-category="shoes">
+                    <img src="/static/snicker1.jpg" alt="Shoes" class="w-full h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h3 class="font-semibold text-lg">Shoes</h3>
+                        <p class="text-gray-500 text-sm">Sneakers & Formal</p>
+                    </div>
+                </div>
+                <div class="category-card bg-white rounded-lg overflow-hidden shadow-lg" data-category="accessories">
+                    <img src="/static/watch1.jpg" alt="Accessories" class="w-full h-48 object-cover">
+                    <div class="p-4 text-center">
+                        <h3 class="font-semibold text-lg">Accessories</h3>
+                        <p class="text-gray-500 text-sm">Watches & More</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- New Arrivals Section -->
+    <section id="new-arrivals" class="py-20 px-4 bg-gray-100">
+        <div class="container mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12">NEW ARRIVALS</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" id="newArrivalsGrid">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Best Sellers Section -->
+    <section id="bestsellers" class="py-20 px-4">
+        <div class="container mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-12">BEST SELLERS</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6" id="bestsellersGrid">
+                <!-- Products will be dynamically loaded here -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cartSidebar" class="fixed right-0 top-0 h-full w-96 bg-white shadow-2xl transform translate-x-full transition-transform duration-300 z-50">
+        <div class="p-6 border-b">
+            <div class="flex items-center justify-between">
+                <h3 class="text-2xl font-bold">Shopping Cart</h3>
+                <button id="closeCart" class="p-2 hover:bg-gray-100 rounded-full">
+                    <i class="fas fa-times text-gray-600"></i>
+                </button>
+            </div>
+        </div>
+        <div class="p-6 overflow-y-auto custom-scrollbar" style="height: calc(100% - 200px);">
+            <div id="cartItems" class="space-y-4">
+                <!-- Cart items will be dynamically added here -->
+            </div>
+            <div id="emptyCart" class="text-center py-12 text-gray-500">
+                <i class="fas fa-shopping-bag text-6xl mb-4"></i>
+                <p>Your cart is empty</p>
+            </div>
+        </div>
+        <div class="absolute bottom-0 left-0 right-0 p-6 bg-white border-t">
+            <div class="flex justify-between mb-4">
+                <span class="font-semibold">Total:</span>
+                <span id="cartTotal" class="font-bold text-xl">₹0.00</span>
+            </div>
+            <button class="w-full bg-black text-white py-3 rounded-full font-semibold hover:bg-gray-800 transition">
+                CHECKOUT
+            </button>
+        </div>
+    </div>
+
+    <!-- Overlay -->
+    <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 hidden z-40"></div>
+
+    <script>
+        // Function to format price in Indian Rupees
+        function formatPrice(price) {
+            return `₹${price.toFixed(2)}`;
+        }
+
+        // Product data
+        const products = {
+            newArrivals: [
+                { id: 1, name: "Classic White Shirt", price: 700.00, image: "/static/white shirt.jpg", category: "shirts" },
+                { id: 2, name: "Denim Jacket", price: 800, image: "/static/denim.jpg", category: "shirts" },
+                { id: 3, name: "Slim Fit Chinos", price: 600, image: "/static/slim pant.jpg", category: "pants" },
+                { id: 4, name: "Leather Boots", price: 750, image: "/static/lather shose.jpg", category: "shoes" },
+                { id: 5, name: "Casual T-Shirt", price: 500., image: "/static/t shirt.jpg", category: "shirts" },
+                { id: 6, name: "Formal Trousers", price: 400, image: "/static/trousers pant.jpg", category: "pants" },
+                { id: 7, name: "Sneakers", price: 800, image: "/static/snikers shose.jpg", category: "shoes" },
+                { id: 8, name: "Leather Watch", price: 500, image: "/static/lather watch.jpg", category: "accessories" }
+            ],
+            bestsellers: [
+                { id: 9, name: "Black Polo Shirt", price: 450, image: "/static/black shirt.jpg", category: "shirts" },
+                { id: 10, name: "Classic Jeans", price: 600, image: "/static/jeans pant.jpg", category: "pants" },
+                { id: 11, name: "Running Shoes", price: 899, image: "/static/running shose.jpg", category: "shoes" },
+                { id: 12, name: "Leather Belt", price: 250, image: "/static/belt hd.jpg", category: "accessories" },
+                { id: 13, name: "Hoodie", price: 600, image: "/static/hodie.jpg", category: "shirts" },
+                { id: 14, name: "Cargo Pants", price: 400, image: "/static/garoco pant.jpg", category: "pants" },
+                { id: 15, name: "Loafers", price: 300, image: "/static/lofer shose.jpg", category: "shoes" },
+                { id: 16, name: "Sunglasses", price: 200, image: "/static/sunglass.jpg", category: "accessories" }
+            ]
+        };
+
+        // Cart state
+        let cart = [];
+
+        // DOM elements
+        const cartBtn = document.getElementById('cartBtn');
+        const cartSidebar = document.getElementById('cartSidebar');
+        const closeCart = document.getElementById('closeCart');
+        const overlay = document.getElementById('overlay');
+        const cartItems = document.getElementById('cartItems');
+        const cartCount = document.getElementById('cartCount');
+        const cartTotal = document.getElementById('cartTotal');
+        const emptyCart = document.getElementById('emptyCart');
+
+        // Initialize app
+        function init() {
+            renderProducts('newArrivals', 'newArrivalsGrid');
+            renderProducts('bestsellers', 'bestsellersGrid');
+            setupEventListeners();
+        }
+
+        // Render products
+        function renderProducts(productType, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = products[productType].map(product => `
+                <div class="product-card bg-white rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-64 object-cover">
+                        <button class="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition" onclick="addToCart(${product.id})">
+                            <i class="fas fa-heart text-gray-600"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg mb-2">${product.name}</h3>
+                        <p class="text-gray-500 mb-3">${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold">${formatPrice(product.price)}</span>
+                            <button onclick="addToCart(${product.id})" class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            cartBtn.addEventListener('click', openCart);
+            closeCart.addEventListener('click', closeCartSidebar);
+            overlay.addEventListener('click', closeCartSidebar);
+
+            // Category cards
+            document.querySelectorAll('.category-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const category = this.dataset.category;
+                    filterProducts(category);
+                });
+            });
+
+            // Smooth scroll for navigation links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    document.querySelector(targetId).scrollIntoView({ behavior: 'smooth' });
+                });
+            });
+        }
+
+        // Add to cart
+        function addToCart(productId) {
+            const allProducts = [...products.newArrivals, ...products.bestsellers];
+            const product = allProducts.find(p => p.id === productId);
+            
+            const existingItem = cart.find(item => item.id === productId);
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            updateCart();
+            showNotification('Product added to cart!');
+        }
+
+        // Update cart display
+        function updateCart() {
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+            
+            if (cart.length === 0) {
+                cartItems.innerHTML = '';
+                emptyCart.style.display = 'block';
+            } else {
+                emptyCart.style.display = 'none';
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="cart-item-enter flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded">
+                        <div class="flex-1">
+                            <h4 class="font-semibold">${item.name}</h4>
+                            <p class="text-gray-500">${formatPrice(item.price)}</p>
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button onclick="updateQuantity(${item.id}, -1)" class="p-1 hover:bg-gray-200 rounded">
+                                <i class="fas fa-minus text-sm"></i>
+                            </button>
+                            <span class="px-2">${item.quantity}</span>
+                            <button onclick="updateQuantity(${item.id}, 1)" class="p-1 hover:bg-gray-200 rounded">
+                                <i class="fas fa-plus text-sm"></i>
+                            </button>
+                        </div>
+                        <button onclick="removeFromCart(${item.id})" class="p-2 hover:bg-gray-200 rounded">
+                            <i class="fas fa-trash text-red-500"></i>
+                        </button>
+                    </div>
+                `).join('');
+            }
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            cartTotal.textContent = formatPrice(total);
+        }
+
+        // Update quantity
+        function updateQuantity(productId, change) {
+            const item = cart.find(item => item.id === productId);
+            if (item) {
+                item.quantity += change;
+                if (item.quantity <= 0) {
+                    removeFromCart(productId);
+                } else {
+                    updateCart();
+                }
+            }
+        }
+
+        // Remove from cart
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+        }
+
+        // Cart functions
+        function openCart() {
+            cartSidebar.classList.remove('translate-x-full');
+            overlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCartSidebar() {
+            cartSidebar.classList.add('translate-x-full');
+            overlay.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Filter products by category
+        function filterProducts(category) {
+            const allProducts = [...products.newArrivals, ...products.bestsellers];
+            const filtered = allProducts.filter(p => p.category === category);
+            
+            // Scroll to new arrivals section
+            document.getElementById('new-arrivals').scrollIntoView({ behavior: 'smooth' });
+            
+            // Temporarily replace new arrivals with filtered products
+            const container = document.getElementById('newArrivalsGrid');
+            container.innerHTML = filtered.map(product => `
+                <div class="product-card bg-white rounded-lg overflow-hidden shadow-lg">
+                    <div class="relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-64 object-cover">
+                        <button class="absolute top-4 right-4 p-2 bg-white rounded-full shadow-md hover:bg-gray-100 transition" onclick="addToCart(${product.id})">
+                            <i class="fas fa-heart text-gray-600"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg mb-2">${product.name}</h3>
+                        <p class="text-gray-500 mb-3">${product.category.charAt(0).toUpperCase() + product.category.slice(1)}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-xl font-bold">${formatPrice(product.price)}</span>
+                            <button onclick="addToCart(${product.id})" class="bg-black text-white px-4 py-2 rounded-full hover:bg-gray-800 transition">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Show notification
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.className = 'fixed bottom-4 right-4 bg-black text-white px-6 py-3 rounded-lg shadow-lg z-50 fade-in';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        // Initialize the app
+        init();
+    </script>
+</body>
+</html>
